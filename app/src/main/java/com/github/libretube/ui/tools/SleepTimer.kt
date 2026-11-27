@@ -18,7 +18,7 @@ object SleepTimer {
     private const val FADE_OUT_START_SECONDS = 10L
     private const val SNACKBAR_START_SECONDS = 5L
     private const val MAX_VOLUME = 1.0f
-    private const val CLOSE_DELAY = 500L // Pause before closing
+    private const val STOP_DELAY = 500L // Pause after the fade-out
 
     var timeLeftMillis: Long = 0L
         private set
@@ -28,7 +28,7 @@ object SleepTimer {
 
 
     /**
-     * Start the sleep timer that will close the app after the specified delay
+     * Start the sleep timer that stops media playback after the specified delay
      *
      * @param context This must not be the applicationContext, but an activity context!
      * @param delayInMinutes The delay in minutes before the timer ends
@@ -85,14 +85,14 @@ object SleepTimer {
             }
         }
 
-        // Close app with a pause after fade out completes
+        // Stop media playback after the fade out completes
         if (timeLeftMillis <= 0) {
             handler.post {
                 BackgroundHelper.setVolume(context, 0.0f)
             }
             handler.postDelayed({
-                closeApp(context)
-            }, CLOSE_DELAY)
+                stopPlayback(context)
+            }, STOP_DELAY)
         }
     }
 
@@ -115,7 +115,7 @@ object SleepTimer {
         }
     }
 
-    private fun closeApp(context: Context) {
+    private fun stopPlayback(context: Context) {
         // Stop only the media services. Keep LibreTube itself open and usable.
         BackgroundHelper.stopBackgroundPlay(context.applicationContext)
     }
