@@ -54,6 +54,7 @@ import com.github.libretube.extensions.seekBy
 import com.github.libretube.extensions.togglePlayPauseState
 import com.github.libretube.obj.VideoStats
 import com.github.libretube.repo.UserDataRepositoryHelper
+import com.github.libretube.util.DataSaverMode
 import com.github.libretube.util.TextUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -351,9 +352,15 @@ object PlayerHelper {
         }
         if (!isFullscreen) prefKey += "_no_fullscreen"
 
-        return PreferenceHelper.getString(prefKey, "")
+        val preferredResolution = PreferenceHelper.getString(prefKey, "")
             .replace("p", "")
             .toIntOrNull()
+
+        return if (DataSaverMode.isEnabled(context)) {
+            DataSaverMode.limitVideoResolution(preferredResolution)
+        } else {
+            preferredResolution
+        }
     }
 
     fun getIntentActionName(context: Context): String {
