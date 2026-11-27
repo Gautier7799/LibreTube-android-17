@@ -722,6 +722,24 @@ class PlayerFragment : Fragment(R.layout.fragment_player), CustomPlayerCallback 
                 .show(childFragmentManager)
         }
 
+        // AI assistant: share only the video's available metadata with the user's chosen app.
+        binding.relPlayerAiAssist.setOnClickListener {
+            if (!this::streams.isInitialized) return@setOnClickListener
+            val videoUrl = "https://www.youtube.com/watch?v=$videoId"
+            val description = streams.description.take(8_000)
+            val prompt = getString(
+                R.string.ai_assistant_prompt,
+                streams.title,
+                description,
+                videoUrl
+            )
+            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, prompt)
+            }
+            startActivity(Intent.createChooser(sendIntent, getString(R.string.ai_assistant)))
+        }
+
         // share button
         binding.relPlayerShare.setOnClickListener {
             if (!this::streams.isInitialized) return@setOnClickListener
