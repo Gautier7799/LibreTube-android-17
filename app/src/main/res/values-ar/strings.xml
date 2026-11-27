@@ -572,4 +572,6 @@
     <string name="oidc_login">المتابعة مع OIDC</string>
     <string name="already_downloaded">لقد قمت بتنزيل هذا الفيديو بالفعل!</string>
     <string name="account">الحساب</string>
+    <string name="ai_assistant">مساعد الذكاء الاصطناعي</string>
+    <string name="ai_assistant_prompt">ساعدني على فهم هذا الفيديو. أنشئ ملخصًا موجزًا، وترجم الوصف المتاح إلى لغتي، وأعد مخططًا لحوار بأسلوب بودكاست. وضّح أنك تلقيت العنوان والوصف والرابط فقط، وليس التفريغ النصي الكامل للفيديو.\n\nالعنوان: %1$s\n\nالوصف: %2$s\n\nرابط الفيديو: %3$s</string>
 </resources>
