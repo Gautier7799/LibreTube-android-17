@@ -3,7 +3,6 @@ package com.github.libretube.ui.tools
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import android.os.Process
 import android.text.format.DateUtils
 import com.github.libretube.R
 import com.github.libretube.helpers.BackgroundHelper
@@ -42,7 +41,7 @@ object SleepTimer {
 
         timeLeftMillis = delayInMinutes * DateUtils.MINUTE_IN_MILLIS
 
-        timer = Timer()
+        timer = Timer("LibreTube-SleepTimer", true)
         timer?.scheduleAtFixedRate(TIMER_DELAY, TIMER_DELAY) {
             onTimerTick(context)
         }
@@ -117,11 +116,8 @@ object SleepTimer {
     }
 
     private fun closeApp(context: Context) {
-        val activity = context.let { ContextHelper.tryUnwrapActivity<BaseActivity>(it) }
-
-        activity?.finishAffinity()
-        activity?.finish()
-        Process.killProcess(Process.myPid())
+        // Stop only the media services. Keep LibreTube itself open and usable.
+        BackgroundHelper.stopBackgroundPlay(context.applicationContext)
     }
 
     private fun cleanup() {
