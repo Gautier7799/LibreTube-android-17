@@ -33,6 +33,10 @@ jobs:
           distribution: "temurin"
           cache: "gradle"
 
+      - name: Unit tests
+        run: |
+          ./gradlew testDebugUnitTest
+
       - name: Compile
         run: |
           ./gradlew assembleDebug
