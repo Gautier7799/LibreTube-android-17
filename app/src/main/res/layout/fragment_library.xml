@@ -25,43 +25,62 @@
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginVertical="10dp"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginBottom="8dp"
                     android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/watch_history"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="10dp"
+                        android:layout_marginStart="16dp"
+                        android:layout_marginEnd="6dp"
+                        android:minHeight="44dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:paddingTop="0dp"
+                        android:paddingBottom="0dp"
                         android:ellipsize="marquee"
                         android:maxLines="1"
                         android:text="@string/watch_history"
                         android:textAlignment="viewStart"
                         android:textStyle="bold"
                         app:icon="@drawable/ic_time_outlined"
+                        app:iconSize="18dp"
+                        app:iconPadding="8dp"
+                        app:cornerRadius="18dp"
                         app:layout_constraintEnd_toStartOf="@id/downloads"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent"
                         app:layout_constraintWidth_max="wrap"
                         app:layout_constraintWidth_percent="0.5"
-                        app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.Medium"
                         tools:text="a longer translated text version" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/downloads"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_marginEnd="16dp"
+                        android:minHeight="44dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:paddingTop="0dp"
+                        android:paddingBottom="0dp"
                         android:ellipsize="marquee"
                         android:maxLines="1"
                         android:text="@string/downloads"
                         android:textStyle="bold"
                         app:icon="@drawable/ic_download"
+                        app:iconSize="18dp"
+                        app:iconPadding="8dp"
+                        app:cornerRadius="18dp"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toEndOf="@id/watch_history"
                         app:layout_constraintTop_toTopOf="parent"
                         app:layout_constraintWidth_max="wrap"
                         app:layout_constraintWidth_percent="0.5"
-                        app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.Medium" />
+                         />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -83,7 +102,7 @@
                             android:padding="8dp"
                             android:text="@string/playlists"
                             android:textAlignment="viewStart"
-                            android:textSize="20sp"
+                            android:textSize="16sp"
                             android:textStyle="bold" />
 
                         <com.google.android.material.button.MaterialButton
@@ -105,16 +124,18 @@
                     <LinearLayout
                         android:id="@+id/nothing_here"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:layout_marginBottom="35dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="28dp"
+                        android:layout_marginBottom="24dp"
+                        android:paddingBottom="8dp"
                         android:orientation="vertical"
                         android:visibility="gone">
 
                         <ImageView
-                            android:layout_width="100dp"
-                            android:layout_height="100dp"
+                            android:layout_width="64dp"
+                            android:layout_height="64dp"
                             android:layout_gravity="center"
-                            android:layout_marginBottom="16dp"
+                            android:layout_marginBottom="10dp"
                             android:src="@drawable/ic_list" />
 
                         <TextView
