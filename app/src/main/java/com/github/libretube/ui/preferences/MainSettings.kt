@@ -86,7 +86,6 @@ class MainSettings : BasePreferenceFragment() {
     private class SettingsCardDecoration(
         private val horizontalInset: Int
     ) : RecyclerView.ItemDecoration() {
-        private val density = 1f
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val bounds = RectF()
 
