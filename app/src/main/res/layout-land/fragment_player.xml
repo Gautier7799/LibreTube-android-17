@@ -44,6 +44,11 @@
                     android:paddingHorizontal="2dp">
 
                     <com.google.android.material.button.MaterialButton
+                        android:id="@+id/relPlayer_ai_assist"
+                        style="@style/PlayerActionsButton"
+                        android:text="@string/ai_assistant" />
+
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/relPlayer_share"
                         style="@style/PlayerActionsButton"
                         android:text="@string/share"
