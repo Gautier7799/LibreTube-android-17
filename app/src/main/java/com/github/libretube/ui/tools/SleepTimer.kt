@@ -85,14 +85,19 @@ object SleepTimer {
             }
         }
 
-        // Stop media playback after the fade out completes
+        // Finish the timer once so it cannot repeatedly stop playback every tick.
         if (timeLeftMillis <= 0) {
+            timer?.cancel()
+            timer = null
+            timeLeftMillis = 0L
+
             handler.post {
                 BackgroundHelper.setVolume(context, 0.0f)
+                handler.postDelayed({
+                    stopPlayback(context)
+                    cleanup()
+                }, STOP_DELAY)
             }
-            handler.postDelayed({
-                stopPlayback(context)
-            }, STOP_DELAY)
         }
     }
 
