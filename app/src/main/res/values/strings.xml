@@ -10,6 +10,8 @@
     <string name="subscribe">Subscribe</string>
     <string name="unsubscribe">Unsubscribe</string>
     <string name="share">Share</string>
+    <string name="ai_assistant">AI assistant</string>
+    <string name="ai_assistant_prompt">Help me understand this video. Create a concise summary, translate the available description into my language, and draft a podcast-style discussion outline. Be transparent that you only received the title, description, and link, not the full video transcript.\n\nTitle: %1$s\n\nDescription: %2$s\n\nVideo: %3$s</string>
     <string name="download">Download</string>
     <string name="save">Save</string>
     <string name="username">Username</string>
