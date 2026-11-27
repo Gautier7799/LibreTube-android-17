@@ -210,7 +210,7 @@
     <string name="pure_theme">Pure theme</string>
     <string name="pure_theme_summary">Pure white/black theme</string>
     <string name="data_saver_mode">Data-saver mode</string>
-    <string name="data_saver_mode_summary">Skip thumbnails and other images</string>
+    <string name="data_saver_mode_summary">Skip uncached images and limit video playback to 480p</string>
     <string name="search_history_summary">Remember searches</string>
     <string name="watch_history_summary">Keep track of watched videos</string>
     <string name="history_summary">Watch and search history</string>
