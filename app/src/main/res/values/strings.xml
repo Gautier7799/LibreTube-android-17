@@ -11,7 +11,16 @@
     <string name="unsubscribe">Unsubscribe</string>
     <string name="share">Share</string>
     <string name="ai_assistant">AI assistant</string>
-    <string name="ai_assistant_prompt">Help me understand this video. Summarize it, translate the transcript into my language, and create a podcast-style discussion outline. If no transcript is included, clearly say so and use only the available metadata.\n\nTitle: %1$s\n\nDescription: %2$s\n\nAvailable captions / transcript: %3$s\n\nVideo: %4$s</string>
+    <string name="ai_assistant_prompt">%1$s If no transcript is included, clearly say so and use only the available metadata. Respond in the language used by the device.\n\nTitle: %2$s\n\nDescription: %3$s\n\nAvailable captions / transcript: %4$s\n\nVideo: %5$s</string>
+    <string name="ai_task_title">What would you like AI to do?</string>
+    <string name="ai_task_summary">Summarize video</string>
+    <string name="ai_task_translation">Translate captions</string>
+    <string name="ai_task_podcast">Create podcast outline</string>
+    <string name="ai_task_all">Do everything</string>
+    <string name="ai_task_summary_instruction">Create a clear summary with the key ideas, important details, and a short list of takeaways.</string>
+    <string name="ai_task_translation_instruction">Translate the available captions into the language used by this device. Preserve meaning and timestamps only when useful.</string>
+    <string name="ai_task_podcast_instruction">Turn the video into a podcast-style discussion outline with an introduction, key topics, questions, and a conclusion.</string>
+    <string name="ai_task_all_instruction">Summarize the video, translate its captions into the language used by this device, and create a podcast-style discussion outline.</string>
     <string name="choose_subtitle">Choose captions for AI</string>
     <string name="ai_no_transcript">No captions are available for this video.</string>
     <string name="ai_transcript_unavailable">Captions were listed, but LibreTube could not retrieve their text.</string>
