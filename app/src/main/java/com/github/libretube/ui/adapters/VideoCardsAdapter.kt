@@ -7,6 +7,7 @@ import androidx.core.os.bundleOf
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.recyclerview.widget.ListAdapter
 import com.github.libretube.api.SponsorBlockLabelHelper
 import com.github.libretube.api.obj.StreamItem
@@ -73,11 +74,17 @@ class VideoCardsAdapter(private val columnWidthDp: Float? = null) :
         val fragmentManager = activity.supportFragmentManager
 
         holder.trendingRowBinding?.apply {
-            // set a fixed width for better visuals
-            if (columnWidthDp != null) {
-                root.updateLayoutParams {
-                    width = columnWidthDp.dpToPx()
+            // Keep Shorts visually distinct with a portrait thumbnail, while restoring
+            // recycled regular videos to the normal landscape card dimensions.
+            root.updateLayoutParams {
+                width = when {
+                    columnWidthDp != null -> columnWidthDp.dpToPx()
+                    video.isShort -> 180f.dpToPx()
+                    else -> ViewGroup.LayoutParams.MATCH_PARENT
                 }
+            }
+            thumbnailcard.updateLayoutParams<ConstraintLayout.LayoutParams> {
+                dimensionRatio = if (video.isShort) "9:16" else "16:8"
             }
             watchProgress.setWatchProgressLength(videoId, video.duration ?: 0L)
 
