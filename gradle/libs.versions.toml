@@ -1,5 +1,6 @@
 [versions]
 appcompat = "1.7.1"
+googleAuth = "22.0.0"
 core = "1.18.0"
 documentfile = "1.1.0"
 gradle = "9.2.1"
@@ -38,6 +39,7 @@ protobuf = "4.33.5"
 protobufPlugin = "0.9.6"
 
 [libraries]
+google-play-services-auth = { group = "com.google.android.gms", name = "play-services-auth", version.ref = "googleAuth" }
 androidx-activity = { group = "androidx.activity", name = "activity-ktx", version.ref = "activity" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 androidx-core = { group = "androidx.core", name = "core", version.ref = "core" }
