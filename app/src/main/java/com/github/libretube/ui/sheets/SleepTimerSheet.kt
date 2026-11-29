@@ -29,8 +29,8 @@ class SleepTimerSheet : ExpandedBottomSheet(R.layout.sleep_timer_sheet) {
         binding.startSleepTimer.setOnClickListener {
             val time = binding.timeInput.text.toString().toLongOrNull()
 
-            if (time == null) {
-                Toast.makeText(context, R.string.invalid_input, Toast.LENGTH_SHORT).show()
+            if (time == null || time !in 1..1440) {
+                Toast.makeText(context, R.string.sleep_timer_range_error, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
@@ -48,7 +48,7 @@ class SleepTimerSheet : ExpandedBottomSheet(R.layout.sleep_timer_sheet) {
      * Setup quick-select chips for common sleep timer durations.
      */
     private fun setupQuickSelectChips() {
-        val chipDurations = listOf(10, 20, 30, 45, 60)
+        val chipDurations = listOf(10, 20, 30, 45, 60, 90, 120)
 
         chipDurations.forEach { duration ->
             val chip = layoutInflater.inflate(
