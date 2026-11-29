@@ -18,18 +18,44 @@ class InstancesModel : ViewModel() {
     val customInstances = Database.customInstanceDao().getAllFlow()
         .flowOn(Dispatchers.IO)
 
-    val instances = customInstances.map { instances ->
-        val instances = instances.map { PipedInstance(it.name, it.apiUrl) }.toMutableList()
+    /*
+     * Keep the instance chooser useful even when the legacy official endpoint is
+     * unavailable. These are public endpoints listed by TeamPiped and currently
+     * observed responding to the Piped streams API. Their authentication support
+     * is not guaranteed; users must select the server where their account exists.
+     */
+    private val knownPublicInstances = listOf(
+        PipedInstance(
+            name = "ducks.party",
+            apiUrl = "https://pipedapi.ducks.party",
+            locations = "🇳🇱"
+        ),
+        PipedInstance(
+            name = "private.coffee",
+            apiUrl = "https://api.piped.private.coffee",
+            locations = "🇦🇹"
+        )
+    )
 
-        // add the currently used instances to the list if they're currently down / not part
-        // of the public instances list
-        val apiUrl = RetrofitInstance.pipedAuthUrl
-        if (instances.none { it.apiUrl == apiUrl }) {
-            val origin = apiUrl.toHttpUrl().host
-            instances.add(PipedInstance(origin, apiUrl, isCurrentlyDown = true))
+    val instances = customInstances.map { custom ->
+        val instances = (knownPublicInstances + custom.map {
+            PipedInstance(it.name, it.apiUrl)
+        }).distinctBy { it.apiUrl }.toMutableList()
+
+        // Keep the currently selected endpoint visible even when it is not in
+        // the public candidates or a user-defined instance.
+        val selectedApiUrl = RetrofitInstance.pipedAuthUrl
+        if (instances.none { it.apiUrl == selectedApiUrl }) {
+            val origin = selectedApiUrl.toHttpUrl().host
+            instances.add(
+                PipedInstance(
+                    name = origin,
+                    apiUrl = selectedApiUrl,
+                    isCurrentlyDown = true
+                )
+            )
         }
         instances.sortBy { it.name }
-
         instances
     }
 
