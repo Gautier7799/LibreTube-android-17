@@ -337,6 +337,7 @@
     <string name="unsupported_file_format">Unsupported file format: %1$s</string>
     <string name="auto_quality">Auto</string>
     <string name="trends">Trends</string>
+    <string name="shorts">Shorts</string>
     <string name="featured">Featured</string>
     <string name="trending">What\'s trending now</string>
     <string name="bookmarks">Bookmarks</string>
