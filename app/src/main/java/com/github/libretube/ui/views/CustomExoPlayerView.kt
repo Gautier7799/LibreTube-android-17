@@ -1289,6 +1289,20 @@ class CustomExoPlayerView(
         gestureViewBinding.volumeControlView.isGone = true
     }
 
+    override fun isShortsPlayback(): Boolean = playerCallback.isVideoShort()
+
+    override fun onShortsSwipe(direction: Int) {
+        if (!isFullscreen || !playerCallback.isVideoShort()) return
+
+        val nextVideoId = if (direction > 0) {
+            PlayingQueue.getNext()
+        } else {
+            PlayingQueue.getPrev()
+        } ?: return
+
+        (player as? MediaController)?.navigateVideo(nextVideoId)
+    }
+
     override fun onZoom() {
         if (!PlayerHelper.pinchGestureEnabled) return
         resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
