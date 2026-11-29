@@ -34,7 +34,8 @@ object SleepTimer {
      * @param delayInMinutes The delay in minutes before the timer ends
      */
     fun start(context: Context, delayInMinutes: Long) {
-        if (delayInMinutes == 0L) return
+        // Keep the public timer API safe even if called without the sheet's input validation.
+        if (delayInMinutes !in 1..1440) return
 
         // Stop any existing timer first
         stop(context)
