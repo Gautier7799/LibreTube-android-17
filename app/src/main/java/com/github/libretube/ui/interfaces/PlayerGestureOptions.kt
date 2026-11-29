@@ -18,6 +18,11 @@ interface PlayerGestureOptions {
 
     fun onSwipeEnd()
 
+    fun isShortsPlayback(): Boolean
+
+    /** direction: 1 for next (swipe up), -1 for previous (swipe down). */
+    fun onShortsSwipe(direction: Int)
+
     fun onZoom()
 
     fun onMinimize()
