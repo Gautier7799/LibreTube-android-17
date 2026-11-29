@@ -1292,7 +1292,7 @@ class CustomExoPlayerView(
     override fun isShortsPlayback(): Boolean = playerCallback.isVideoShort()
 
     override fun onShortsSwipe(direction: Int) {
-        if (!isFullscreen || !playerCallback.isVideoShort()) return
+        if (!isFullscreen() || !playerCallback.isVideoShort()) return
 
         val nextVideoId = if (direction > 0) {
             PlayingQueue.getNext()
