@@ -510,7 +510,8 @@
         <item quantity="many">%d min left</item>
         <item quantity="other">%d min left</item>
     </plurals>
-    <string name="time_in_minutes">Time in minutes</string>
+    <string name="time_in_minutes">Time in minutes (1–1440)</string>
+    <string name="sleep_timer_range_error">Enter a duration between 1 minute and 24 hours.</string>
     <string name="invalid_input">Invalid input</string>
     <plurals name="sleep_timer_chip_minutes">
         <item quantity="many">%d min</item>
