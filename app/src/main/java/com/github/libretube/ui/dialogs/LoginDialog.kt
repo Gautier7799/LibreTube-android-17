@@ -109,7 +109,7 @@ class LoginDialog : DialogFragment() {
                         return@addOnSuccessListener
                     }
                     try {
-                        startIntentSenderForResult(pendingIntent.intentSender, GOOGLE_YOUTUBE_AUTH_REQUEST, null, 0, 0, 0)
+                        startIntentSenderForResult(pendingIntent.intentSender, GOOGLE_YOUTUBE_AUTH_REQUEST, null, 0, 0, 0, null)
                     } catch (exception: IntentSender.SendIntentException) {
                         Toast.makeText(requireContext(), getString(R.string.google_youtube_auth_failed, exception.message.orEmpty()), Toast.LENGTH_LONG).show()
                     }
