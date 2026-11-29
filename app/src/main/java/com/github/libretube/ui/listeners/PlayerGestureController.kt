@@ -26,6 +26,7 @@ class PlayerGestureController(activity: BaseActivity, private val listener: Play
     private val gestureDetector: GestureDetector
     private val scaleGestureDetector: ScaleGestureDetector
     private val doubleTapSlop = ViewConfiguration.get(activity).scaledDoubleTapSlop
+    private val minimumFlingVelocity = ViewConfiguration.get(activity).scaledMinimumFlingVelocity
 
     private var isFullscreen = false
     private var scaleGestureWasInProgress = false
@@ -208,7 +209,7 @@ class PlayerGestureController(activity: BaseActivity, private val listener: Play
             val verticalDistance = e2.y - e1.y
 
             if (!isCenterSwipe || abs(verticalDistance) < SHORTS_SWIPE_DISTANCE ||
-                abs(velocityY) < ViewConfiguration.getLongPressTimeout()
+                abs(velocityY) < minimumFlingVelocity
             ) return false
 
             listener.onShortsSwipe(if (verticalDistance < 0) 1 else -1)
