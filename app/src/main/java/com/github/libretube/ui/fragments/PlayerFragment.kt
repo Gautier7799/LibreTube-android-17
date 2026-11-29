@@ -114,6 +114,7 @@ import com.github.libretube.util.TextUtils.toTimeInSeconds
 import com.google.android.material.snackbar.Snackbar
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -1011,7 +1012,13 @@ class PlayerFragment : Fragment(R.layout.fragment_player), CustomPlayerCallback 
     ) {
         lifecycleScope.launch {
             val transcript = subtitle?.url?.let { url ->
-                runCatching { withContext(Dispatchers.IO) { downloadSubtitleText(url) } }.getOrNull()
+                try {
+                    withContext(Dispatchers.IO) { downloadSubtitleText(url) }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    ""
+                }
             }.orEmpty()
             val transcriptNote = when {
                 subtitle == null -> getString(R.string.ai_no_transcript)
@@ -1031,6 +1038,8 @@ class PlayerFragment : Fragment(R.layout.fragment_player), CustomPlayerCallback 
                 type = "text/plain"
                 putExtra(Intent.EXTRA_TEXT, prompt)
             }
+            // The fragment may have been removed while the transcript was loading.
+            if (!isAdded || context == null) return@launch
             startActivity(Intent.createChooser(sendIntent, getString(R.string.ai_assistant)))
         }
     }
