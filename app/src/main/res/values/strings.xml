@@ -29,6 +29,11 @@
     <string name="username">Username</string>
     <string name="password">Password</string>
     <string name="login">Log in</string>
+    <string name="google_youtube_sign_in">Continue with Google (YouTube)</string>
+    <string name="google_youtube_connected">YouTube connected: %1$s</string>
+    <string name="google_youtube_connected_no_channel">Google permission granted, but no YouTube channel was returned.</string>
+    <string name="google_youtube_api_setup_needed">Google permission granted, but YouTube API access is not ready. Check the Google Cloud API setup.</string>
+    <string name="google_youtube_auth_failed">Google authorization failed: %1$s</string>
     <string name="register">Register</string>
     <string name="logout">Log out</string>
     <string name="cancel">Cancel</string>
