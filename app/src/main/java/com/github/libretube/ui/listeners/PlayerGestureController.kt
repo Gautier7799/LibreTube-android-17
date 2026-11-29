@@ -195,6 +195,26 @@ class PlayerGestureController(activity: BaseActivity, private val listener: Play
             return true
         }
 
+        override fun onFling(
+            e1: MotionEvent?,
+            e2: MotionEvent,
+            velocityX: Float,
+            velocityY: Float
+        ): Boolean {
+            if (e1 == null || !isFullscreen || !listener.isShortsPlayback()) return false
+
+            val (width, _) = listener.getViewMeasures()
+            val isCenterSwipe = e1.x in (width * LEFT_AREA_VIEW_PERCENTAGE)..(width * RIGHT_AREA_VIEW_PERCENTAGE)
+            val verticalDistance = e2.y - e1.y
+
+            if (!isCenterSwipe || abs(verticalDistance) < SHORTS_SWIPE_DISTANCE ||
+                abs(velocityY) < ViewConfiguration.getLongPressTimeout()
+            ) return false
+
+            listener.onShortsSwipe(if (verticalDistance < 0) 1 else -1)
+            return true
+        }
+
         override fun onScroll(
             e1: MotionEvent?,
             e2: MotionEvent,
@@ -238,6 +258,7 @@ class PlayerGestureController(activity: BaseActivity, private val listener: Play
     companion object {
         private const val MOVEMENT_THRESHOLD = 30
         private const val BORDER_THRESHOLD = 90
+        private const val SHORTS_SWIPE_DISTANCE = 100
         private const val LEFT_AREA_VIEW_PERCENTAGE = 0.35f
         private const val RIGHT_AREA_VIEW_PERCENTAGE = 0.65f
 
