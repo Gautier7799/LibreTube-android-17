@@ -27,13 +27,17 @@ import com.github.libretube.ui.extensions.setWatchProgressLength
 import com.github.libretube.ui.sheets.VideoOptionsBottomSheet
 import com.github.libretube.ui.viewholders.VideoCardsViewHolder
 import com.github.libretube.util.DeArrowUtil
+import com.github.libretube.util.PlayingQueue
 import com.github.libretube.util.TextUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class VideoCardsAdapter(private val columnWidthDp: Float? = null) :
+class VideoCardsAdapter(
+    private val columnWidthDp: Float? = null,
+    private val useShortsQueue: Boolean = false
+) :
     ListAdapter<StreamItem, VideoCardsViewHolder>(DiffUtilItemCallback()) {
 
     override fun getItemViewType(position: Int): Int {
@@ -118,7 +122,19 @@ class VideoCardsAdapter(private val columnWidthDp: Float? = null) :
                 }
             }
             root.setOnClickListener {
-                NavigationHelper.navigateVideo(root.context, PlayerData(videoId))
+                if (useShortsQueue && video.isShort) {
+                    // Keep the Home Shorts sequence in the shared player queue so Next/Previous
+                    // and media-session controls stay within the Shorts feed.
+                    PlayingQueue.clear()
+                    PlayingQueue.setStreams(currentList.filter { it.isShort })
+                    NavigationHelper.navigateVideo(
+                        root.context,
+                        PlayerData(videoId, keepQueue = true),
+                        forceVideo = true
+                    )
+                } else {
+                    NavigationHelper.navigateVideo(root.context, PlayerData(videoId))
+                }
             }
 
             root.setOnLongClickListener {
