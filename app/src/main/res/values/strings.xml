@@ -13,7 +13,6 @@
     <string name="ai_assistant">AI assistant</string>
     <string name="ai_assistant_prompt">Help me understand this video. Summarize it, translate the transcript into my language, and create a podcast-style discussion outline. If no transcript is included, clearly say so and use only the available metadata.\n\nTitle: %1$s\n\nDescription: %2$s\n\nAvailable captions / transcript: %3$s\n\nVideo: %4$s</string>
     <string name="choose_subtitle">Choose captions for AI</string>
-    <string name="auto_generated">Auto-generated</string>
     <string name="ai_no_transcript">No captions are available for this video.</string>
     <string name="ai_transcript_unavailable">Captions were listed, but LibreTube could not retrieve their text.</string>
     <string name="download">Download</string>
