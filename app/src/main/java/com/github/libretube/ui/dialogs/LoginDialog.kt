@@ -3,6 +3,7 @@ package com.github.libretube.ui.dialogs
 import android.app.Dialog
 import android.content.DialogInterface
 import android.content.Intent
+import android.content.IntentSender
 import android.os.Bundle
 import android.util.Patterns
 import android.widget.Toast
@@ -18,16 +19,29 @@ import com.github.libretube.constants.IntentData
 import com.github.libretube.databinding.DialogLoginBinding
 import com.github.libretube.extensions.toastFromMainDispatcher
 import com.github.libretube.helpers.PreferenceHelper
+import com.github.libretube.helpers.GoogleYouTubeAuth
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.Scope
 import com.github.libretube.repo.UserDataRepositoryHelper
 import com.github.libretube.ui.preferences.DataManagementSettings.Companion.INSTANCE_DIALOG_REQUEST_KEY
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withContext
 
 class LoginDialog : DialogFragment() {
+    companion object {
+        private const val GOOGLE_YOUTUBE_AUTH_REQUEST = 7314
+    }
+
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val binding = DialogLoginBinding.inflate(layoutInflater)
+
+        binding.googleYoutubeLogin.setOnClickListener {
+            requestGoogleYouTubeAccess()
+        }
 
         lifecycleScope.launch {
             @Suppress("DEPRECATION")
@@ -80,6 +94,63 @@ class LoginDialog : DialogFragment() {
             }
     }
 
+    private fun requestGoogleYouTubeAccess() {
+        val request = AuthorizationRequest.builder()
+            .setRequestedScopes(listOf(Scope(GoogleYouTubeAuth.YOUTUBE_READ_ONLY_SCOPE)))
+            .build()
+
+        Identity.getAuthorizationClient(requireContext())
+            .authorize(request)
+            .addOnSuccessListener { authorizationResult ->
+                if (authorizationResult.hasResolution()) {
+                    val pendingIntent = authorizationResult.pendingIntent
+                    if (pendingIntent == null) {
+                        Toast.makeText(requireContext(), R.string.google_youtube_api_setup_needed, Toast.LENGTH_LONG).show()
+                        return@addOnSuccessListener
+                    }
+                    try {
+                        startIntentSenderForResult(pendingIntent.intentSender, GOOGLE_YOUTUBE_AUTH_REQUEST, null, 0, 0, 0)
+                    } catch (exception: IntentSender.SendIntentException) {
+                        Toast.makeText(requireContext(), getString(R.string.google_youtube_auth_failed, exception.message.orEmpty()), Toast.LENGTH_LONG).show()
+                    }
+                } else {
+                    authorizationResult.accessToken?.takeIf { it.isNotBlank() }?.let(::completeGoogleYouTubeAuthorization)
+                        ?: Toast.makeText(requireContext(), R.string.google_youtube_api_setup_needed, Toast.LENGTH_LONG).show()
+                }
+            }
+            .addOnFailureListener { exception ->
+                Toast.makeText(requireContext(), getString(R.string.google_youtube_auth_failed, exception.message.orEmpty()), Toast.LENGTH_LONG).show()
+            }
+    }
+
+    @Deprecated("Deprecated in Android, retained for Google AuthorizationClient's PendingIntent flow")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != GOOGLE_YOUTUBE_AUTH_REQUEST || resultCode != android.app.Activity.RESULT_OK || data == null) return
+        runCatching {
+            Identity.getAuthorizationClient(requireContext()).getAuthorizationResultFromIntent(data)
+        }.onSuccess { result ->
+            result.accessToken?.takeIf { it.isNotBlank() }?.let(::completeGoogleYouTubeAuthorization)
+                ?: Toast.makeText(requireContext(), R.string.google_youtube_api_setup_needed, Toast.LENGTH_LONG).show()
+        }.onFailure { exception ->
+            Toast.makeText(requireContext(), getString(R.string.google_youtube_auth_failed, exception.message.orEmpty()), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun completeGoogleYouTubeAuthorization(token: String) {
+        GoogleYouTubeAuth.setAccessToken(token)
+        lifecycleScope.launch {
+            val channelTitle = withContext(Dispatchers.IO) {
+                runCatching { GoogleYouTubeAuth.fetchMyChannelTitle(token) }.getOrNull()
+            }
+            val message = if (channelTitle != null) {
+                getString(R.string.google_youtube_connected, channelTitle)
+            } else {
+                getString(R.string.google_youtube_api_setup_needed)
+            }
+            Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
+        }
+    }
     private fun signIn(username: String, password: String, createNewAccount: Boolean = false) {
         lifecycleScope.launch(Dispatchers.IO) {
             @Suppress("DEPRECATION") val token = try {
