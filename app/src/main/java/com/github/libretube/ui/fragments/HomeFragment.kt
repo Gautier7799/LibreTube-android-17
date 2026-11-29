@@ -43,6 +43,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private val trendsViewModel: TrendsViewModel by activityViewModels()
 
     private val trendingAdapter = VideoCardsAdapter()
+    private val shortsAdapter = VideoCardsAdapter()
     private val feedAdapter = VideoCardsAdapter()
     private val watchingAdapter = VideoCardsAdapter(columnWidthDp = 250f)
     private val bookmarkAdapter = CarouselPlaylistAdapter(PlaylistType.PUBLIC)
@@ -62,6 +63,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         playlistsSnapHelper.attachToRecyclerView(binding.playlistsRV)
 
         binding.trendingRV.adapter = trendingAdapter
+        binding.shortsRV.adapter = shortsAdapter
         binding.featuredRV.adapter = feedAdapter
         binding.bookmarksRV.adapter = bookmarkAdapter
         binding.playlistsRV.adapter = playlistAdapter
@@ -209,9 +211,14 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private fun showFeed(streamItems: List<StreamItem>?) {
         if (streamItems == null) return
 
-        makeVisible(binding.featuredRV, binding.featuredTV)
-        val feedVideos = streamItems.take(20)
+        val shortVideos = streamItems.filter { it.isShort }.take(12)
+        val feedVideos = streamItems.filterNot { it.isShort }.take(20)
 
+        binding.shortsTV.isVisible = shortVideos.isNotEmpty()
+        binding.shortsRV.isVisible = shortVideos.isNotEmpty()
+        shortsAdapter.submitList(shortVideos)
+
+        makeVisible(binding.featuredRV, binding.featuredTV)
         feedAdapter.submitList(feedVideos)
     }
 
