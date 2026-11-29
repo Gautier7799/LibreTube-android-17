@@ -123,6 +123,9 @@ android {
 }
 
 dependencies {
+    /* Google account authorization for YouTube Data API */
+    implementation(libs.google.play.services.auth)
+
     /* Android Core */
     implementation(libs.androidx.activity)
     implementation(libs.androidx.appcompat)
