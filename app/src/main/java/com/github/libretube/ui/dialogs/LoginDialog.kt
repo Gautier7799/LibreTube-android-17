@@ -18,6 +18,8 @@ import androidx.lifecycle.lifecycleScope
 import com.github.libretube.BuildConfig
 import com.github.libretube.R
 import com.github.libretube.api.YouTubeSubscriptionImporter
+import com.github.libretube.enums.ImportFormat
+import com.github.libretube.helpers.ImportHelper
 import com.github.libretube.constants.IntentData
 import com.github.libretube.databinding.DialogLoginBinding
 import com.github.libretube.extensions.toastFromMainDispatcher
@@ -27,6 +29,7 @@ import com.github.libretube.repo.UserDataRepositoryHelper
 import com.github.libretube.ui.preferences.DataManagementSettings.Companion.INSTANCE_DIALOG_REQUEST_KEY
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.Scope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
@@ -35,6 +38,16 @@ import kotlinx.coroutines.withContext
 
 class LoginDialog : DialogFragment() {
     private var importAfterAuthorization = false
+
+    private val subscriptionsFilePicker = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@registerForActivityResult
+        val context = requireContext().applicationContext
+        lifecycleScope.launch(Dispatchers.IO) {
+            ImportHelper.importSubscriptions(context, uri, ImportFormat.YOUTUBECSV)
+        }
+    }
 
     private val googleAuthorizationLauncher = registerForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult()
@@ -56,7 +69,7 @@ class LoginDialog : DialogFragment() {
             result.accessToken?.takeIf { it.isNotBlank() }?.let(::completeGoogleYouTubeAuthorization)
                 ?: showGoogleMessage(getString(R.string.google_youtube_api_setup_needed))
         }.onFailure { exception ->
-            failGoogleAuth(getString(R.string.google_youtube_auth_failed, exception.message.orEmpty()))
+            failGoogleAuth(googleErrorMessage(exception))
         }
     }
 
@@ -73,6 +86,10 @@ class LoginDialog : DialogFragment() {
             } else {
                 requestGoogleYouTubeAccess(thenImport = true)
             }
+        }
+
+        binding.googleYoutubeImportFile.setOnClickListener {
+            subscriptionsFilePicker.launch(arrayOf("text/*", "application/csv", "text/comma-separated-values"))
         }
 
         binding.googleYoutubeSignOut.isVisible = GoogleYouTubeAuth.channelTitle() != null
@@ -161,7 +178,7 @@ class LoginDialog : DialogFragment() {
                 }
             }
             .addOnFailureListener { exception ->
-                failGoogleAuth(getString(R.string.google_youtube_auth_failed, exception.message.orEmpty()))
+                failGoogleAuth(googleErrorMessage(exception))
             }
     }
 
@@ -234,6 +251,21 @@ class LoginDialog : DialogFragment() {
                         getString(R.string.google_youtube_import_failed, exception.message.orEmpty())
                     )
                 }
+            )
+        }
+    }
+
+    /** Maps the Google Play services error codes to something the user can act on. */
+    private fun googleErrorMessage(exception: Throwable): String {
+        val apiException = exception as? ApiException
+        return when (apiException?.statusCode) {
+            10 -> getString(R.string.google_youtube_developer_error)
+            12500 -> getString(R.string.google_youtube_sign_in_failed)
+            12501 -> getString(R.string.google_youtube_cancelled)
+            7 -> getString(R.string.google_youtube_network_error)
+            else -> getString(
+                R.string.google_youtube_auth_failed,
+                apiException?.statusMessage ?: exception.message.orEmpty()
             )
         }
     }

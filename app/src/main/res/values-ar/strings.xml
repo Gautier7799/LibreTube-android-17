@@ -581,4 +581,9 @@
     <string name="google_youtube_import_failed">تعذّر استيراد الاشتراكات: %1$s</string>
     <string name="google_youtube_sign_out">قطع اتصال حساب Google</string>
     <string name="google_youtube_disconnected">تم قطع اتصال حساب Google</string>
+    <string name="google_youtube_developer_error">رفض Google هذا البناء (الخطأ 10): اسم حزمة هذا الإصدار ومفتاح توقيعه غير مسجّلين في مشروع Google Cloud. استخدم الاستيراد من ملف بالأسفل بدلاً من ذلك.</string>
+    <string name="google_youtube_sign_in_failed">فشل تسجيل الدخول إلى Google (الخطأ 12500). تأكد من تثبيت خدمات Google Play وتحديثها.</string>
+    <string name="google_youtube_cancelled">تم إلغاء تسجيل الدخول إلى Google.</string>
+    <string name="google_youtube_network_error">لا يوجد اتصال بخدمات Google.</string>
+    <string name="google_youtube_import_file">استيراد الاشتراكات من ملف (Google Takeout CSV)</string>
 </resources>
