@@ -574,4 +574,11 @@
     <string name="account">الحساب</string>
     <string name="ai_assistant">مساعد الذكاء الاصطناعي</string>
     <string name="ai_assistant_prompt">ساعدني على فهم هذا الفيديو. أنشئ ملخصًا موجزًا، وترجم الوصف المتاح إلى لغتي، وأعد مخططًا لحوار بأسلوب بودكاست. وضّح أنك تلقيت العنوان والوصف والرابط فقط، وليس التفريغ النصي الكامل للفيديو.\n\nالعنوان: %1$s\n\nالوصف: %2$s\n\nرابط الفيديو: %3$s</string>
+    <string name="google_youtube_import">استيراد اشتراكاتي من YouTube</string>
+    <string name="google_youtube_import_title">استيراد الاشتراكات</string>
+    <string name="google_youtube_import_running">جارٍ قراءة اشتراكاتك من YouTube…</string>
+    <string name="google_youtube_import_done">تم استيراد %1$d اشتراكاً، %2$d مشترك بها مسبقاً، %3$d فشل</string>
+    <string name="google_youtube_import_failed">تعذّر استيراد الاشتراكات: %1$s</string>
+    <string name="google_youtube_sign_out">قطع اتصال حساب Google</string>
+    <string name="google_youtube_disconnected">تم قطع اتصال حساب Google</string>
 </resources>

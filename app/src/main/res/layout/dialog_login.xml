@@ -38,6 +38,23 @@
         android:text="@string/google_youtube_sign_in" />
 
     <com.google.android.material.button.MaterialButton
+        android:id="@+id/google_youtube_import"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="15dp"
+        android:layout_marginEnd="15dp"
+        android:text="@string/google_youtube_import" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/google_youtube_sign_out"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="15dp"
+        android:layout_marginEnd="15dp"
+        android:text="@string/google_youtube_sign_out"
+        android:visibility="gone" />
+
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/oidc_login"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

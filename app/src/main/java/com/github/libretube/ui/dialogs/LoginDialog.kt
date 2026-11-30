@@ -17,6 +17,7 @@ import androidx.fragment.app.setFragmentResult
 import androidx.lifecycle.lifecycleScope
 import com.github.libretube.BuildConfig
 import com.github.libretube.R
+import com.github.libretube.api.YouTubeSubscriptionImporter
 import com.github.libretube.constants.IntentData
 import com.github.libretube.databinding.DialogLoginBinding
 import com.github.libretube.extensions.toastFromMainDispatcher
@@ -33,17 +34,19 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class LoginDialog : DialogFragment() {
+    private var importAfterAuthorization = false
+
     private val googleAuthorizationLauncher = registerForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult()
     ) { activityResult ->
         if (activityResult.resultCode != Activity.RESULT_OK) {
-            showGoogleMessage(getString(R.string.google_youtube_auth_failed, "Google authorization was cancelled"))
+            failGoogleAuth(getString(R.string.google_youtube_auth_failed, "Google authorization was cancelled"))
             return@registerForActivityResult
         }
 
         val data = activityResult.data
         if (data == null) {
-            showGoogleMessage(getString(R.string.google_youtube_auth_failed, "Google returned no authorization data"))
+            failGoogleAuth(getString(R.string.google_youtube_auth_failed, "Google returned no authorization data"))
             return@registerForActivityResult
         }
 
@@ -53,7 +56,7 @@ class LoginDialog : DialogFragment() {
             result.accessToken?.takeIf { it.isNotBlank() }?.let(::completeGoogleYouTubeAuthorization)
                 ?: showGoogleMessage(getString(R.string.google_youtube_api_setup_needed))
         }.onFailure { exception ->
-            showGoogleMessage(getString(R.string.google_youtube_auth_failed, exception.message.orEmpty()))
+            failGoogleAuth(getString(R.string.google_youtube_auth_failed, exception.message.orEmpty()))
         }
     }
 
@@ -62,6 +65,21 @@ class LoginDialog : DialogFragment() {
 
         binding.googleYoutubeLogin.setOnClickListener {
             requestGoogleYouTubeAccess()
+        }
+
+        binding.googleYoutubeImport.setOnClickListener {
+            if (GoogleYouTubeAuth.isConnected()) {
+                importGoogleSubscriptions()
+            } else {
+                requestGoogleYouTubeAccess(thenImport = true)
+            }
+        }
+
+        binding.googleYoutubeSignOut.isVisible = GoogleYouTubeAuth.channelTitle() != null
+        binding.googleYoutubeSignOut.setOnClickListener {
+            GoogleYouTubeAuth.clear()
+            binding.googleYoutubeSignOut.isVisible = false
+            showGoogleMessage(getString(R.string.google_youtube_disconnected))
         }
 
         lifecycleScope.launch {
@@ -115,7 +133,8 @@ class LoginDialog : DialogFragment() {
             }
     }
 
-    private fun requestGoogleYouTubeAccess() {
+    private fun requestGoogleYouTubeAccess(thenImport: Boolean = false) {
+        importAfterAuthorization = thenImport
         val request = AuthorizationRequest.builder()
             .setRequestedScopes(listOf(Scope(GoogleYouTubeAuth.YOUTUBE_READ_ONLY_SCOPE)))
             .build()
@@ -142,7 +161,7 @@ class LoginDialog : DialogFragment() {
                 }
             }
             .addOnFailureListener { exception ->
-                showGoogleMessage(getString(R.string.google_youtube_auth_failed, exception.message.orEmpty()))
+                failGoogleAuth(getString(R.string.google_youtube_auth_failed, exception.message.orEmpty()))
             }
     }
 
@@ -152,6 +171,7 @@ class LoginDialog : DialogFragment() {
             val result = withContext(Dispatchers.IO) {
                 runCatching { GoogleYouTubeAuth.fetchMyChannelTitle(token) }
             }
+            result.onSuccess(GoogleYouTubeAuth::setChannelTitle)
             val message = result.fold(
                 onSuccess = { channelTitle ->
                     if (channelTitle != null) {
@@ -165,7 +185,63 @@ class LoginDialog : DialogFragment() {
                 }
             )
             showGoogleMessage(message)
+
+            if (importAfterAuthorization) {
+                importAfterAuthorization = false
+                importGoogleSubscriptions()
+            }
         }
+    }
+
+    /**
+     * Copies the YouTube subscriptions of the connected account into the active subscription
+     * store. Existing channels are kept, so running this twice is harmless.
+     */
+    private fun importGoogleSubscriptions() {
+        val token = GoogleYouTubeAuth.getAccessToken()
+        if (token == null) {
+            requestGoogleYouTubeAccess(thenImport = true)
+            return
+        }
+
+        val progress = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.google_youtube_import_title)
+            .setMessage(R.string.google_youtube_import_running)
+            .setCancelable(false)
+            .create()
+        progress.show()
+
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching { YouTubeSubscriptionImporter.import(token) }
+            }
+            progress.dismiss()
+            if (!isAdded) return@launch
+
+            result.fold(
+                onSuccess = { imported ->
+                    showGoogleMessage(
+                        getString(
+                            R.string.google_youtube_import_done,
+                            imported.imported,
+                            imported.skipped,
+                            imported.failed
+                        )
+                    )
+                },
+                onFailure = { exception ->
+                    showGoogleMessage(
+                        getString(R.string.google_youtube_import_failed, exception.message.orEmpty())
+                    )
+                }
+            )
+        }
+    }
+
+    /** Aborts the pending Google request, including a queued import. */
+    private fun failGoogleAuth(message: String) {
+        importAfterAuthorization = false
+        showGoogleMessage(message)
     }
 
     private fun showGoogleMessage(message: String) {

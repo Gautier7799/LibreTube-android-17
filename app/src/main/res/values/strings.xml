@@ -34,6 +34,13 @@
     <string name="google_youtube_connected_no_channel">Google permission granted, but no YouTube channel was returned.</string>
     <string name="google_youtube_api_setup_needed">Google permission granted, but YouTube API access is not ready. Check the Google Cloud API setup.</string>
     <string name="google_youtube_auth_failed">Google authorization failed: %1$s</string>
+    <string name="google_youtube_import">Import my YouTube subscriptions</string>
+    <string name="google_youtube_import_title">Import subscriptions</string>
+    <string name="google_youtube_import_running">Reading your subscriptions from YouTube…</string>
+    <string name="google_youtube_import_done">Imported %1$d subscriptions, %2$d already subscribed, %3$d failed</string>
+    <string name="google_youtube_import_failed">Could not import subscriptions: %1$s</string>
+    <string name="google_youtube_sign_out">Disconnect Google account</string>
+    <string name="google_youtube_disconnected">Google account disconnected</string>
     <string name="register">Register</string>
     <string name="logout">Log out</string>
     <string name="cancel">Cancel</string>
