@@ -56,6 +56,21 @@ android {
                 storePassword = keystoreProperties["storePassword"] as String
                 keyAlias = keystoreProperties["keyAlias"] as String
                 keyPassword = keystoreProperties["keyPassword"] as String
+                (keystoreProperties["storeType"] as String?)?.let { storeType = it }
+            }
+        }
+
+        // Google binds OAuth clients to the signing certificate of the installed APK, and the
+        // key Gradle generates per machine changes on every CI run, so it can never be
+        // registered. This fixed, intentionally public debug key makes the SHA-1 stable.
+        val debugKeystore = rootProject.file("debug.keystore")
+        if (debugKeystore.exists()) {
+            getByName("debug") {
+                storeFile = debugKeystore
+                storePassword = "libretube-debug"
+                keyAlias = "libretube-debug"
+                keyPassword = "libretube-debug"
+                storeType = "PKCS12"
             }
         }
     }
