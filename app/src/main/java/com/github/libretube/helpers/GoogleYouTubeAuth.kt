@@ -1,14 +1,18 @@
 package com.github.libretube.helpers
 
+import com.github.libretube.constants.PreferenceKeys
 import org.json.JSONObject
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Holds a short-lived Google access token for the current app process.
- * Google Play services can silently renew/re-authorize it when requested again.
- * Tokens are deliberately not copied into ordinary SharedPreferences.
+ * Holds a short-lived Google access token for the current app process and remembers which
+ * channel it belongs to.
+ *
+ * The token itself is deliberately never written to SharedPreferences: it expires within an
+ * hour, and Google Play services can silently re-issue it. Only the channel name is persisted,
+ * so the UI can show the connection state after a restart.
  */
 object GoogleYouTubeAuth {
     const val YOUTUBE_READ_ONLY_SCOPE = "https://www.googleapis.com/auth/youtube.readonly"
@@ -22,8 +26,23 @@ object GoogleYouTubeAuth {
 
     fun getAccessToken(): String? = accessToken
 
+    fun isConnected(): Boolean = accessToken != null
+
+    fun channelTitle(): String? = PreferenceHelper
+        .getString(PreferenceKeys.GOOGLE_YOUTUBE_CHANNEL, "")
+        .takeIf { it.isNotBlank() }
+
+    fun setChannelTitle(title: String?) {
+        if (title.isNullOrBlank()) {
+            PreferenceHelper.remove(PreferenceKeys.GOOGLE_YOUTUBE_CHANNEL)
+        } else {
+            PreferenceHelper.putString(PreferenceKeys.GOOGLE_YOUTUBE_CHANNEL, title)
+        }
+    }
+
     fun clear() {
         accessToken = null
+        setChannelTitle(null)
     }
 
     /**

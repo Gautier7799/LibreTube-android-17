@@ -23,6 +23,8 @@ app/release/
 # Keystore files
 *.jks
 *.keystore
+# Public debug key: Google OAuth needs a stable signing certificate for debug builds
+!debug.keystore
 keystore.properties
 
 # Google Services (e.g. APIs or Firebase)
